@@ -14,7 +14,8 @@ all containers on the host ──▶ Vector ──▶ OpenObserve ◀── Trae
 | `openobserve` | `openobserve/openobserve` v0.91              | Log storage, search and dashboards (single node)    |
 | `vector`      | `timberio/vector` 0.57 (alpine)              | Collects all container logs via the Docker socket   |
 
-- `vector.yaml` — Vector pipeline: `docker_logs` source → filter (drops Vector's own logs to avoid a feedback loop) → HTTP sink into OpenObserve's `_json` ingestion endpoint, with an on-disk buffer so log events survive OpenObserve restarts.
+- `vector.yaml` — Vector pipeline: `docker_logs` source → filter (drops containers labeled `vector.exclude: "true"`) → HTTP sink into OpenObserve's `_json` ingestion endpoint, with an on-disk buffer so log events survive OpenObserve restarts.
+- The stack's own two containers carry that label, so OpenObserve and Vector don't ingest their own output (OpenObserve logs every ingest request, so collecting it would feed the pipeline its own logs forever). Add `vector.exclude: "true"` as a label to any other container you want kept out.
 - Logs land in the `default` org, stream `docker` (configurable via `VECTOR_STREAM`). Every record carries `container_name`, `image`, compose project/service labels and the log line, so you can filter per app.
 
 ## Deploy on Dokploy

@@ -2,6 +2,9 @@ services:
   openobserve:
     image: ${OPENOBSERVE_IMAGE:-openobserve/openobserve:v0.91.5}
     restart: unless-stopped
+    labels:
+      # Keeps this stack's own logs out of the pipeline (see vector.yaml).
+      vector.exclude: "true"
     environment:
       ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL}
       ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD}
@@ -17,6 +20,8 @@ services:
     image: timberio/vector:0.57.X-alpine
     restart: unless-stopped
     command: ["--config", "/etc/vector/vector.yaml"]
+    labels:
+      vector.exclude: "true"
     environment:
       ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL}
       ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD}

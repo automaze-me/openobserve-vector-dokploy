@@ -5,19 +5,21 @@ sources:
     type: docker_logs
 
 transforms:
-  drop_own_logs:
-    # Without this, a failing delivery to OpenObserve would produce Vector
-    # error logs, which are themselves collected and re-delivered.
+  drop_excluded:
+    # Drops this stack's own containers (labeled in docker-compose.yml):
+    # OpenObserve logs every ingest request it receives and Vector logs
+    # delivery errors, so collecting either feeds the pipeline its own
+    # output. Any other container can opt out with the same label.
     type: filter
     inputs:
       - docker_logs
-    condition: '!contains(string!(.container_name), "vector")'
+    condition: '.label."vector.exclude" != "true"'
 
 sinks:
   openobserve:
     type: http
     inputs:
-      - drop_own_logs
+      - drop_excluded
     uri: http://openobserve:5080/api/default/${VECTOR_STREAM:-docker}/_json
     method: post
     auth:
