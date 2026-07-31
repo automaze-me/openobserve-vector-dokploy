@@ -1,6 +1,6 @@
 services:
   openobserve:
-    image: openobserve/openobserve:v0.91.5
+    image: ${OPENOBSERVE_IMAGE:-openobserve/openobserve:v0.91.5}
     restart: unless-stopped
     environment:
       ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL}

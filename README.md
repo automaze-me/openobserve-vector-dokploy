@@ -48,6 +48,16 @@ The compose file already attaches the `openobserve` service to the external `dok
 
 The `vector` service stays internal — it is not attached to `dokploy-network` and has no published ports.
 
+## Enterprise edition (optional)
+
+OpenObserve's Enterprise edition is free up to 50 GB/day of ingestion (no license key needed below that) and adds features like SSO, and this stack stays well under that limit for a single server's logs. To use it, set one extra variable in the Environment tab and redeploy:
+
+```env
+OPENOBSERVE_IMAGE=public.ecr.aws/zinclabs/openobserve-enterprise:v0.91.5
+```
+
+OpenObserve's docs reference the image as `o2cr.ai/openobserve/openobserve-enterprise`, but that registry did not serve anonymous pulls in our testing — the same image on AWS's public ECR gallery (above) does. If a pull fails with `toomanyrequests: Rate exceeded`, ECR's anonymous rate limit was hit; retry a little later. Switching between editions keeps your data (same `/data` volume), but downgrading from Enterprise back to open source is not guaranteed by upstream — take a copy of the volume if you want a safe way back.
+
 ## Finding your logs
 
 In the OpenObserve UI go to **Logs**, select stream `docker`, and query. Useful fields:
