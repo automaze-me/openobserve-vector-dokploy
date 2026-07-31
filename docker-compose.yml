@@ -1,0 +1,42 @@
+services:
+  openobserve:
+    image: openobserve/openobserve:v0.91.5
+    restart: unless-stopped
+    environment:
+      ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL}
+      ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD}
+      ZO_DATA_DIR: /data
+    volumes:
+      - openobserve-data:/data
+    networks:
+      - default
+      # Required so Dokploy's Traefik can reach the UI (see README).
+      - dokploy-network
+
+  vector:
+    image: timberio/vector:0.57.X-alpine
+    restart: unless-stopped
+    command: ["--config", "/etc/vector/vector.yaml"]
+    environment:
+      ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL}
+      ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD}
+      VECTOR_STREAM: ${VECTOR_STREAM:-docker}
+      # Vector disables ${VAR} interpolation in config files unless this is
+      # set; without it the credentials above are sent literally.
+      VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./vector.yaml:/etc/vector/vector.yaml:ro
+      - vector-data:/var/lib/vector
+    depends_on:
+      - openobserve
+    networks:
+      - default
+
+volumes:
+  openobserve-data:
+  vector-data:
+
+networks:
+  dokploy-network:
+    external: true

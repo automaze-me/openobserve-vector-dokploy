@@ -1,0 +1,37 @@
+data_dir: /var/lib/vector
+
+sources:
+  docker_logs:
+    type: docker_logs
+
+transforms:
+  drop_own_logs:
+    # Without this, a failing delivery to OpenObserve would produce Vector
+    # error logs, which are themselves collected and re-delivered.
+    type: filter
+    inputs:
+      - docker_logs
+    condition: '!contains(string!(.container_name), "vector")'
+
+sinks:
+  openobserve:
+    type: http
+    inputs:
+      - drop_own_logs
+    uri: http://openobserve:5080/api/default/${VECTOR_STREAM:-docker}/_json
+    method: post
+    auth:
+      strategy: basic
+      user: ${ZO_ROOT_USER_EMAIL}
+      password: ${ZO_ROOT_USER_PASSWORD}
+    compression: gzip
+    encoding:
+      codec: json
+      timestamp_format: rfc3339
+    healthcheck:
+      enabled: false
+    buffer:
+      # Survives OpenObserve restarts/updates without losing log events.
+      type: disk
+      max_size: 536870912
+      when_full: block
