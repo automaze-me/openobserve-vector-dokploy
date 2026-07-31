@@ -4,7 +4,10 @@ services:
     restart: unless-stopped
     labels:
       # Keeps this stack's own logs out of the pipeline (see vector.yaml).
-      vector.exclude: "true"
+      # MUST stay in list form: Dokploy only merges the Traefik labels for
+      # UI-configured domains into array-style labels and silently skips
+      # injection otherwise, killing the domain routing.
+      - vector.exclude=true
     environment:
       ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL}
       ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD}
@@ -21,7 +24,7 @@ services:
     restart: unless-stopped
     command: ["--config", "/etc/vector/vector.yaml"]
     labels:
-      vector.exclude: "true"
+      - vector.exclude=true
     environment:
       ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL}
       ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD}

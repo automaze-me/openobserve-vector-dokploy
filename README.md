@@ -82,5 +82,6 @@ OpenObserve is then reachable on the compose network only (no ports are publishe
 - **Retention**: OpenObserve keeps data indefinitely by default. To cap it, add e.g. `ZO_COMPACT_DATA_RETENTION_DAYS: 30` to the `openobserve` environment.
 - **Docker socket**: Vector mounts `/var/run/docker.sock` read-only; it only reads container metadata and logs.
 - **Buffering**: Vector's disk buffer (512 MiB) blocks collection when full rather than dropping events; Docker's own log files then act as the overflow.
+- **Service labels must use list syntax** (`- key=value`, as in this repo's compose file): Dokploy merges the Traefik labels for UI-configured domains only into array-form `labels:`. With map-form labels it silently skips the injection and the domain stops routing (Traefik answers `404 page not found`) on the next redeploy.
 - **Short-lived containers**: containers that exit within ~a second of starting can have their logs missed — a limitation of Vector's `docker_logs` source, which attaches when it sees a container start.
 - **Scope**: this is a single-node setup (local disk storage, no S3, no HA) — appropriate for aggregating the logs of one Dokploy server.
