@@ -31,7 +31,7 @@ all containers on the host ──▶ Vector ──▶ OpenObserve ◀── Trae
 
    These credentials are both the OpenObserve root login and the basic-auth credentials Vector uses for ingestion. The password must contain an uppercase letter, a lowercase letter, a digit and a special character (8–128 characters) — OpenObserve refuses to start otherwise.
 
-   > **Careful with `$` and ` #` in the password.** Docker Compose interpolates `$X` inside env values (silently dropping it — escape as `$$` if you need a literal `$`) and treats a `#` preceded by a space as the start of a comment. Either one truncates the password before OpenObserve sees it, and OpenObserve then rejects the truncated value as too weak even though what you typed complies. Safe special characters include `!`, `-`, `.`, `@`.
+   > **Careful with `$` and ` #` in the password.** Docker Compose interpolates `$X` inside env values (silently dropping it — escape as `$$` if you need a literal `$`) and treats a `#` preceded by a space as the start of a comment. Either one truncates the password before OpenObserve sees it, and OpenObserve then rejects the truncated value as too weak even though what you typed complies. A tell-tale sign is a warning like `The "ecret" variable is not set. Defaulting to a blank string.` in the deploy log; you can also inspect the resolved value with `docker compose config` in the service's compose directory. Safe special characters include `!`, `-`, `.`, `@`.
 4. Hit **Deploy**. Vector immediately starts collecting logs from all containers on the host — nothing needs to be changed on your other Dokploy services.
 
 ## Expose OpenObserve through Dokploy's Traefik
