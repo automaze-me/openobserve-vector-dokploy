@@ -12,6 +12,12 @@ services:
       ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL}
       ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD}
       ZO_DATA_DIR: /data
+      # Public address of this instance. Every link OpenObserve puts in an
+      # outgoing mail - the "open in OpenObserve" link on an alert, scheduled
+      # reports, user invitations - is built from this. Left unset it falls
+      # back to http://localhost:5080, which resolves to the recipient's own
+      # machine and so silently produces dead links in otherwise fine mails.
+      ZO_WEB_URL: ${ZO_WEB_URL:-http://localhost:5080}
       # SMTP for alert e-mail destinations. OpenObserve reads these only from
       # the environment - there is no API or UI for them - and it rejects the
       # creation of an e-mail destination outright while they are unset.
